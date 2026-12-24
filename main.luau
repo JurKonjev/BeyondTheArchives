@@ -109,7 +109,8 @@ AdminEvent:FireServer(
     }
 )
 
-showCaption("Beyond The Archives active! Battery Pack every 8m | Random item every 5m.")
+-- Replace the startup showCaption line after Step 4 with:
+showCaption("SECTOR [-001 BREACHED. Objective: Explore and document everything. (R = Replace | T = Skip)")
 
 -- Step 5a: Give all players a Battery Pack every 8 minutes
 task.spawn(function()
