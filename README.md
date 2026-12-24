@@ -1,6 +1,6 @@
 # Beyond The Archives
 
-A custom co-op survival challenge for **Roblox DOORS: The Archives** that breaches past Sector **Z-50** (`Room 1301`) into the uncharted ASCII overflow sectors—automatically generating rooms as players walk through doors and supplying periodic gear drops for long endurance runs toward **Room 10,000**.
+A custom co-op survival challenge for **Roblox DOORS: The Archives** that breaches past Sector **Z-50** (`Room 1301`) into the uncharted ASCII overflow sectors, automatically generating rooms as players walk through doors and supplying periodic gear drops for long endurance runs toward **Room 10,000**.
 
 ---
 
