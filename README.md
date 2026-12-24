@@ -6,7 +6,7 @@ A custom co-op survival challenge for **Roblox DOORS: The Archives** that breach
 
 ## Quick Start
 
-1. Load into **The Archives** (solo or co-op).
-2. Execute the script (replace `main.lua` with your exact filename in this repository):
+1. Load into **The Archives** (solo or co-op) with the Admin Panel.
+2. Execute the script
    ```lua
    loadstring(game:HttpGet("https://raw.githubusercontent.com/JurKonjev/BeyondTheArchives/refs/heads/main/main.luau"))()
