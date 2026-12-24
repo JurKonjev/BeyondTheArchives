@@ -55,8 +55,6 @@ local function waitForNextRoom()
         waitElapsed += task.wait(0.1)
     end
     if waitConn then waitConn:Disconnect() end
-
-    task.wait(0.5)
 end
 
 -- Wait until your character and starting room are fully loaded
@@ -148,7 +146,7 @@ task.spawn(function()
     end
 end)
 
--- Step 6: Hook Door.ClientOpen via __namecall so it only counts when a door actually opens!
+-- Step 6: Hook Door.ClientOpen via __namecall with zero extra delay
 local doorsOpened = 0
 local oldNamecall
 
@@ -164,10 +162,8 @@ if hookmetamethod and getnamecallmethod then
                 if doorsOpened % 2 == 0 and not debounce then
                     task.spawn(function()
                         debounce = true
-                        task.wait(1)
                         AdminEvent:FireServer("LiveReplaceRoom", {})
                         waitForNextRoom()
-                        task.wait(1)
                         debounce = false
                     end)
                 end
