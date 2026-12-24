@@ -141,7 +141,9 @@ task.spawn(function()
     end
 end)
 
--- Step 6: Auto-generate next room when ANY player walks up to a Door.CanGo part (with strict cooldown)
+-- Step 6: Only fire LiveReplaceRoom every 2 doors (since each call generates 2 rooms)
+local doorsOpened = 0
+
 task.spawn(function()
     while task.wait(0.2) do
         if debounce then continue end
@@ -150,19 +152,24 @@ task.spawn(function()
         for _, room in ipairs(CurrentRooms:GetChildren()) do
             local door = room:FindFirstChild("Door")
             local canGo = door and door:FindFirstChild("CanGo")
-            if canGo and canGo:IsA("BasePart") and not door:GetAttribute("AutoReplaced") then
+            if canGo and canGo:IsA("BasePart") and not door:GetAttribute("CountedDoor") then
                 for _, plr in ipairs(Players:GetPlayers()) do
                     local char = plr.Character
                     local root = char and char:FindFirstChild("HumanoidRootPart")
                     if root and (root.Position - canGo.Position).Magnitude < 7 then
-                        door:SetAttribute("AutoReplaced", true)
-                        debounce = true
+                        door:SetAttribute("CountedDoor", true)
+                        doorsOpened += 1
                         triggered = true
-                        task.wait(1.5) -- Let player finish walking up before replacing
-                        AdminEvent:FireServer("LiveReplaceRoom", {})
-                        waitForNextRoom()
-                        task.wait(2.5) -- Strict cooldown so LiveReplaceRoom never spams Alma rooms
-                        debounce = false
+
+                        -- Only fire LiveReplaceRoom on every 2nd door!
+                        if doorsOpened % 2 == 0 then
+                            debounce = true
+                            task.wait(1)
+                            AdminEvent:FireServer("LiveReplaceRoom", {})
+                            waitForNextRoom()
+                            task.wait(1)
+                            debounce = false
+                        end
                         break
                     end
                 end
