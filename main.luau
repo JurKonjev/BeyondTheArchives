@@ -148,42 +148,36 @@ task.spawn(function()
     end
 end)
 
--- Step 6: Only fire LiveReplaceRoom every 2 doors after startup
+-- Step 6: Hook Door.ClientOpen via __namecall so it only counts when a door actually opens!
 local doorsOpened = 0
+local oldNamecall
 
-task.spawn(function()
-    while task.wait(0.2) do
-        if debounce then continue end
+if hookmetamethod and getnamecallmethod then
+    oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
+        local method = getnamecallmethod()
+        if not checkcaller() and method == "FireServer" and self.Name == "ClientOpen" then
+            local door = self.Parent
+            if door and door.Name == "Door" and not door:GetAttribute("CountedDoor") then
+                door:SetAttribute("CountedDoor", true)
+                doorsOpened += 1
 
-        local triggered = false
-        for _, room in ipairs(CurrentRooms:GetChildren()) do
-            local door = room:FindFirstChild("Door")
-            local canGo = door and door:FindFirstChild("CanGo")
-            if canGo and canGo:IsA("BasePart") and not door:GetAttribute("CountedDoor") then
-                for _, plr in ipairs(Players:GetPlayers()) do
-                    local char = plr.Character
-                    local root = char and char:FindFirstChild("HumanoidRootPart")
-                    if root and (root.Position - canGo.Position).Magnitude < 7 then
-                        door:SetAttribute("CountedDoor", true)
-                        doorsOpened += 1
-                        triggered = true
-
-                        if doorsOpened % 2 == 0 then
-                            debounce = true
-                            task.wait(1)
-                            AdminEvent:FireServer("LiveReplaceRoom", {})
-                            waitForNextRoom()
-                            task.wait(1)
-                            debounce = false
-                        end
-                        break
-                    end
+                if doorsOpened % 2 == 0 and not debounce then
+                    task.spawn(function()
+                        debounce = true
+                        task.wait(1)
+                        AdminEvent:FireServer("LiveReplaceRoom", {})
+                        waitForNextRoom()
+                        task.wait(1)
+                        debounce = false
+                    end)
                 end
             end
-            if triggered then break end
         end
-    end
-end)
+        return oldNamecall(self, ...)
+    end)
+else
+    warn("[Beyond The Archives] Executor does not support hookmetamethod; use R / T manually.")
+end
 
 -- Manual failsafe keybinds (R and T) for the host
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
