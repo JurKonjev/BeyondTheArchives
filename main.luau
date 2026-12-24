@@ -141,35 +141,44 @@ task.spawn(function()
     end
 end)
 
--- Step 6: Wait 3 seconds after ANY player reaches Door.CanGo before firing LiveReplaceRoom
+-- Step 6: Only fire LiveReplaceRoom when ANY player reaches the last generated room
+local highestGenerated = 1350
+
+-- Keep track of the highest room number currently built in CurrentRooms
+for _, room in ipairs(CurrentRooms:GetChildren()) do
+    local num = tonumber(room.Name)
+    if num and num > highestGenerated then
+        highestGenerated = num
+    end
+end
+
+CurrentRooms.ChildAdded:Connect(function(room)
+    local num = tonumber(room.Name)
+    if num and num > highestGenerated then
+        highestGenerated = num
+    end
+end)
+
 task.spawn(function()
-    while task.wait(0.15) do
+    while task.wait(0.5) do
         if debounce then continue end
 
-        local triggered = false
-        for _, room in ipairs(CurrentRooms:GetChildren()) do
-            local door = room:FindFirstChild("Door")
-            local canGo = door and door:FindFirstChild("CanGo")
-            if canGo and canGo:IsA("BasePart") and not door:GetAttribute("AutoReplaced") then
-                for _, plr in ipairs(Players:GetPlayers()) do
-                    local char = plr.Character
-                    local root = char and char:FindFirstChild("HumanoidRootPart")
-                    if root and (root.Position - canGo.Position).Magnitude < 7 then
-                        door:SetAttribute("AutoReplaced", true)
-                        debounce = true
-                        triggered = true
-                        task.wait(doorWaitSeconds) -- 3s pacing at ~12 WalkSpeed
-                        AdminEvent:FireServer("LiveReplaceRoom", {})
-                        waitForNextRoom()
-                        debounce = false
-                        break
-                    end
-                end
+        for _, plr in ipairs(Players:GetPlayers()) do
+            local playerRoom = plr:GetAttribute("CurrentRoom")
+            -- Only trigger when someone actually reaches the final room edge (no next room built yet)
+            if playerRoom and playerRoom >= highestGenerated then
+                debounce = true
+                task.wait(1.5) -- Let the player settle before generating the next batch
+                AdminEvent:FireServer("LiveReplaceRoom", {})
+                waitForNextRoom()
+                task.wait(2.5) -- Strict cooldown so LiveReplaceRoom can never fire too fast
+                debounce = false
+                break
             end
-            if triggered then break end
         end
     end
 end)
+
 
 -- Manual failsafe keybinds (R and T) for the host
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
