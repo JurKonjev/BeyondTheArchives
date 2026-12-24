@@ -34,7 +34,6 @@ local randomItemPool = {
     "StarlightJug",
     "Smoothie",
     "Shears",
-    "PossessedCandle",
     "Drive_EGG",
 }
 
