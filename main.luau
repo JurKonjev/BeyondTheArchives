@@ -12,7 +12,6 @@ local replaceKey = Enum.KeyCode.R -- Manual failsafe: Replace stalled room
 local skipKey = Enum.KeyCode.T    -- Manual failsafe: Skip room
 local batteryInterval = 480       -- 480 seconds = 8 minutes per Battery Pack drop
 local supplyInterval = 300        -- 300 seconds = 5 minutes per random item drop
-local doorWaitSeconds = 3         -- Wait 3 seconds (~12 WalkSpeed pace) before replacing
 local debounce = false
 
 local randomItemPool = {
@@ -91,6 +90,14 @@ waitForNextRoom()
 AdminEvent:FireServer("SkipRoom", {})
 waitForNextRoom()
 
+-- Ignore all startup/elevator doors so the 2-door counter starts cleanly from 0
+for _, room in ipairs(CurrentRooms:GetChildren()) do
+    local door = room:FindFirstChild("Door")
+    if door then
+        door:SetAttribute("CountedDoor", true)
+    end
+end
+
 -- Step 4: Give all players starting gear
 AdminEvent:FireServer(
     "Give Items",
@@ -141,7 +148,7 @@ task.spawn(function()
     end
 end)
 
--- Step 6: Only fire LiveReplaceRoom every 2 doors (since each call generates 2 rooms)
+-- Step 6: Only fire LiveReplaceRoom every 2 doors after startup
 local doorsOpened = 0
 
 task.spawn(function()
@@ -161,7 +168,6 @@ task.spawn(function()
                         doorsOpened += 1
                         triggered = true
 
-                        -- Only fire LiveReplaceRoom on every 2nd door!
                         if doorsOpened % 2 == 0 then
                             debounce = true
                             task.wait(1)
