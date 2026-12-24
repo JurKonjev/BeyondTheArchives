@@ -107,7 +107,7 @@ AdminEvent:FireServer(
         Players = starterPlayers,
         Items = {
             ObjectScanner = "ObjectScanner",
-            Drive_EGG = "Drive_Flashlight",
+            Drive_Flashlight = "Drive_Flashlight",
             BatteryPack = "BatteryPack"
         }
     }
