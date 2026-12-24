@@ -12,9 +12,9 @@ local replaceKey = Enum.KeyCode.R -- Manual failsafe: Replace stalled room
 local skipKey = Enum.KeyCode.T    -- Manual failsafe: Skip room
 local batteryInterval = 480       -- 480 seconds = 8 minutes per Battery Pack drop
 local supplyInterval = 300        -- 300 seconds = 5 minutes per random item drop
+local doorWaitSeconds = 3         -- Wait 3 seconds (~12 WalkSpeed pace) before replacing
 local debounce = false
 
--- Pool of DOORS item IDs for the 5-minute random supply drop
 local randomItemPool = {
     "Flashlight",
     "Lighter",
@@ -91,12 +91,11 @@ waitForNextRoom()
 AdminEvent:FireServer("SkipRoom", {})
 waitForNextRoom()
 
--- Step 4: Give all players starting Scanner, Charles' EGG module, and 2 Battery Packs
-local starterPlayers = getAllPlayersMap()
+-- Step 4: Give all players starting gear
 AdminEvent:FireServer(
     "Give Items",
     {
-        Players = starterPlayers,
+        Players = getAllPlayersMap(),
         Items = {
             ObjectScanner = "ObjectScanner",
             Drive_Flashlight = "Drive_Flashlight",
@@ -104,7 +103,6 @@ AdminEvent:FireServer(
         }
     }
 )
-task.wait(0.25)
 
 showCaption("Beyond The Archives active! Battery Pack every 8m | Random item every 5m.")
 
@@ -143,7 +141,7 @@ task.spawn(function()
     end
 end)
 
--- Step 6: Auto-generate next room when ANY player walks up to a Door.CanGo part
+-- Step 6: Wait 3 seconds after ANY player reaches Door.CanGo before firing LiveReplaceRoom
 task.spawn(function()
     while task.wait(0.15) do
         if debounce then continue end
@@ -160,6 +158,7 @@ task.spawn(function()
                         door:SetAttribute("AutoReplaced", true)
                         debounce = true
                         triggered = true
+                        task.wait(doorWaitSeconds) -- 3s pacing at ~12 WalkSpeed
                         AdminEvent:FireServer("LiveReplaceRoom", {})
                         waitForNextRoom()
                         debounce = false
