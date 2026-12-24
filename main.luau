@@ -159,12 +159,13 @@ if hookmetamethod and getnamecallmethod then
                 door:SetAttribute("CountedDoor", true)
                 doorsOpened += 1
 
-                if doorsOpened % 2 == 0 and not debounce then
-                    task.spawn(function()
-                        debounce = true
-                        AdminEvent:FireServer("LiveReplaceRoom", {})
-                        waitForNextRoom()
-                        debounce = false
+-- Fire on doorsOpened % 2 == 1 so the next 2 rooms are pre-generated 1 room ahead of you!
+        if doorsOpened % 2 == 1 and not debounce then
+            task.spawn(function()
+            debounce = true
+            AdminEvent:FireServer("LiveReplaceRoom", {})
+            waitForNextRoom()
+            debounce = false
                     end)
                 end
             end
